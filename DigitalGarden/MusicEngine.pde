@@ -47,4 +47,16 @@ class MusicEngine {
   MusicEngine() {
     minim = new Minim(DigitalGarden.this);
   }
+
+  int trackFor(VideoData video) {
+    return abs(video.id + video.group * 2) % files.length;
+  }
+
+  String trackName(VideoData video) {
+    return names[trackFor(video)];
+  }
+
+  boolean isSelected(VideoData video) {
+    return currentVideoId == video.id;
+  }
 }
