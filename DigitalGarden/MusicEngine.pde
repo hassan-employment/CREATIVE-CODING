@@ -59,4 +59,51 @@ class MusicEngine {
   boolean isSelected(VideoData video) {
     return currentVideoId == video.id;
   }
+
+  void play(VideoData video) {
+    int wanted = trackFor(video);
+    if (wanted == currentTrack && currentVideoId == video.id && player != null) {
+      togglePause();
+      return;
+    }
+
+    stopAndClose();
+    currentTrack = wanted;
+    currentVideoId = video.id;
+    player = minim.loadFile(files[wanted], 2048);
+    if (player == null) {
+      currentTrack = -1;
+      currentVideoId = -1;
+      return;
+    }
+    player.play();
+  }
+
+  void togglePause() {
+    if (player == null) return;
+    if (player.isPlaying()) player.pause();
+    else {
+      if (player.position() >= player.length() - 100) player.rewind();
+      player.play();
+    }
+  }
+
+  void stop() {
+    stopAndClose();
+    currentTrack = -1;
+    currentVideoId = -1;
+  }
+
+  void stopAndClose() {
+    if (player != null) {
+      player.pause();
+      player.close();
+      player = null;
+    }
+  }
+
+  void close() {
+    stopAndClose();
+    if (minim != null) minim.stop();
+  }
 }
